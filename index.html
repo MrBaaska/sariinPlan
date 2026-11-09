@@ -3109,7 +3109,31 @@
                         backgroundColor: '#7c3aed'
                     }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 100, min: 0 } } }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { top: 24 } },
+                    scales: { y: { max: 100, min: 0 } }
+                },
+                plugins: [{
+                    id: 'managerSectionPerformanceLabels',
+                    afterDatasetsDraw(chart) {
+                        const dataset = chart.data.datasets[0];
+                        const bars = chart.getDatasetMeta(0).data;
+                        const { ctx, chartArea } = chart;
+
+                        ctx.save();
+                        ctx.font = '600 10px Inter, sans-serif';
+                        ctx.fillStyle = '#334155';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'bottom';
+                        bars.forEach((bar, index) => {
+                            const value = Number(dataset.data[index]) || 0;
+                            ctx.fillText(`${Math.round(value)}%`, bar.x, Math.max(chartArea.top - 3, bar.y - 6));
+                        });
+                        ctx.restore();
+                    }
+                }]
             });
 
         }
